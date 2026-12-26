@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>角館 3D 旅遊導覽｜黑牆、垂櫻與武士之町</title>
+<meta name="description" content="在瀏覽器裡走進日本秋田縣角館：武家屋敷、檜木內川櫻花堤、曳山祭典與火振鎌倉，十八處景點附臺灣華語語音導覽，四季、時刻與天氣都能切換。">
+<meta name="theme-color" content="#1b1817">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="角館 3D">
+<meta property="og:title" content="角館 3D 旅遊導覽">
+<meta property="og:description" content="黑牆、垂櫻與武士之町，十八處景點、四季實景與語音導覽。">
+<meta property="og:image" content="icons/cover.jpg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/kn-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.min.js"}}</script>
+</head>
+<body data-season="spring">
+<canvas id="scene" tabindex="0" aria-label="角館 3D 場景。拖曳旋轉，滾輪或雙指縮放，點選建築與人物可以互動"></canvas>
+<div id="labels" aria-hidden="true"></div>
+
+<header id="bar">
+  <button id="menuBtn" class="ic" aria-expanded="false" aria-controls="panel" aria-label="開啟景點清單"><svg><use href="#i-list"/></svg></button>
+  <h1>角館</h1>
+  <button id="dashBtn" class="ic" aria-expanded="false" aria-controls="dash" aria-label="開啟儀表板"><svg><use href="#i-dial"/></svg></button>
+</header>
+
+<aside id="panel" aria-label="導覽內容">
+  <div class="ttl"><p class="big">角館</p><p class="sub">黑牆、垂櫻與武士之町<br>日本秋田縣仙北市</p></div>
+  <button id="tourBtn" class="go"><svg><use href="#i-play"/></svg><span>開始語音導覽</span></button>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-tab="spots" aria-selected="true">景點</button><button role="tab" data-tab="routes" aria-selected="false">路線</button><button role="tab" data-tab="seasons" aria-selected="false">四季</button><button role="tab" data-tab="history" aria-selected="false">年表</button><button role="tab" data-tab="stamps" aria-selected="false">集章</button>
+  </div>
+  <div id="tabBody" role="tabpanel" tabindex="0"></div>
+</aside>
+
+<nav id="rail" aria-label="鏡頭操作">
+  <button class="ic" id="homeBtn" aria-label="回到全景" data-tip="回到全景"><svg><use href="#i-home"/></svg></button>
+  <button class="ic" id="zinBtn" aria-label="放大" data-tip="放大"><svg><use href="#i-plus"/></svg></button>
+  <button class="ic" id="zoutBtn" aria-label="縮小" data-tip="縮小"><svg><use href="#i-minus"/></svg></button>
+  <button class="ic" id="walkBtn" aria-pressed="false" aria-label="步行模式" data-tip="步行模式"><svg><use href="#i-walk"/></svg></button>
+  <button class="ic" id="rideBtn" aria-pressed="false" aria-label="搭人力車" data-tip="搭人力車"><svg><use href="#i-rick"/></svg></button>
+  <button class="ic" id="tagBtn" aria-pressed="true" aria-label="顯示名稱標籤" data-tip="名稱標籤"><svg><use href="#i-tag"/></svg></button>
+  <button class="ic" id="photoBtn" aria-label="拍照存檔" data-tip="拍照存檔"><svg><use href="#i-cam"/></svg></button>
+  <button class="ic" id="moreBtn" aria-label="說明、測驗與設定" data-tip="說明與設定"><svg><use href="#i-help"/></svg></button>
+</nav>
+
+<section id="dash" aria-label="儀表板">
+  <div class="gauges">
+    <svg id="clock" viewBox="0 0 100 100" role="img" aria-label="場景時刻"></svg>
+    <svg id="compass" viewBox="0 0 100 100" role="img" aria-label="鏡頭方位"></svg>
+    <svg id="thermo" viewBox="0 0 60 100" role="img" aria-label="氣溫"></svg>
+  </div>
+  <label class="row"><span>時刻</span><input id="hour" type="range" min="0" max="24" step="0.1" value="9.5"><output id="hourOut">09:30</output></label>
+  <div class="seg" id="seasonSeg" role="group" aria-label="季節"><button data-v="spring">春</button><button data-v="summer">夏</button><button data-v="autumn">秋</button><button data-v="winter">冬</button></div>
+  <div class="seg" id="wxSeg" role="group" aria-label="天氣"><button data-v="clear">晴</button><button data-v="cloud">雲</button><button data-v="rain">雨</button><button data-v="snow">雪</button><button data-v="mist">霧</button></div>
+  <canvas id="map" width="480" height="560" role="img" aria-label="小地圖，點選可前往附近景點"></canvas>
+  <div class="reads"><span id="rdTrain">小町號</span><span id="rdAlt">鏡頭高度</span><span id="rdFps">畫面</span></div>
+  <button id="climBtn" class="txt">角館每月氣候</button>
+</section>
+
+<section id="talk" aria-live="polite">
+  <div class="head"><button id="playBtn" class="play" aria-label="播放解說"><svg><use href="#i-play"/></svg></button>
+    <div class="nm"><h2 id="tkName"></h2><p id="tkMeta"></p></div>
+    <div class="ctl"><button id="prevBtn" class="ic" aria-label="上一段"><svg><use href="#i-prev"/></svg></button><button id="nextBtn" class="ic" aria-label="下一段"><svg><use href="#i-next"/></svg></button><button id="voiceBtn" class="ic" aria-pressed="true" aria-label="語音"><svg><use href="#i-voice"/></svg></button><button id="musicBtn" class="ic" aria-pressed="false" aria-label="配樂與環境音"><svg><use href="#i-music"/></svg></button><button id="foldBtn" class="ic" aria-expanded="true" aria-label="收合解說"><svg><use href="#i-down"/></svg></button></div></div>
+  <div class="body"><h3 id="tkPart"></h3><p id="tkText"></p><dl id="tkFacts"></dl></div>
+  <div class="foot"><div id="dots" role="group" aria-label="段落"></div><button id="actBtn" class="act"></button><button id="liftBtn" class="act" aria-pressed="false">掀開屋頂</button><label class="spd">語速<select id="rate"><option value="0.85">慢</option><option value="1" selected>標準</option><option value="1.2">快</option><option value="1.45">更快</option></select></label></div>
+</section>
+
+<section id="npc" role="dialog" aria-labelledby="npcName" hidden><button class="ic x" id="npcX" aria-label="結束對話"><svg><use href="#i-x"/></svg></button><h2 id="npcName"></h2><p id="npcRole"></p><p id="npcSay"></p><div id="npcQ"></div></section>
+<div id="stick" hidden aria-hidden="true"><i></i></div>
+<div id="toast" role="status"></div>
+<dialog id="dlg"><button class="ic x" aria-label="關閉"><svg><use href="#i-x"/></svg></button><div id="dlgBody"></div></dialog>
+<div id="load"><p class="big">角館</p><p id="loadMsg">正在搭建武士之町</p><div class="lb"><i id="loadBar"></i></div></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></symbol><symbol id="i-dial" viewBox="0 0 24 24"><path d="M4 16a8 8 0 1 1 16 0M12 16l4-5M4 20h16"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11L12 5l9 6M6 10v9h12v-9M10 19v-5h4v5"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-walk" viewBox="0 0 24 24"><circle cx="13" cy="4.5" r="1.8"/><path d="M9 21l3-7-2-3 2.5-4L16 11l3 1M10 11l-3 2v3M12 14l4 3v4"/></symbol><symbol id="i-rick" viewBox="0 0 24 24"><circle cx="9" cy="16" r="4.5"/><path d="M9 11V6a5 5 0 0 0-5 5h10M13.5 14L22 12"/></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M4 4h8l8 8-8 8-8-8z"/><circle cx="8.5" cy="8.5" r="1.2"/></symbol><symbol id="i-cam" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><path d="M8.5 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1-1.5 2.3M12 18.5v.5"/></symbol><symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-voice" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></symbol><symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+</defs></svg>
+<noscript>這個網站需要開啟 JavaScript 才能顯示 3D 場景。</noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
